@@ -81,7 +81,7 @@ namespace Marus.Visualization.Primitives
             {
                 line = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 UnityEngine.Object.Destroy(line.GetComponent<CapsuleCollider>());
-                Material newMat = new Material(Shader.Find("HDRP/Unlit"));
+                Material newMat = new Material(Shader.Find("Marus/UnlitColor"));
                 line.GetComponent<Renderer>().material = newMat;
                 line.hideFlags = HideFlags.HideInHierarchy;
                 try

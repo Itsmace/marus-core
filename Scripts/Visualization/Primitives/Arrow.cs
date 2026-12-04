@@ -78,7 +78,7 @@ namespace Marus.Visualization.Primitives
                 }
                 tail = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 UnityEngine.Object.Destroy(tail.GetComponent<CapsuleCollider>());
-                Material newMat = new Material(Shader.Find("HDRP/Unlit"));
+                Material newMat = new Material(Shader.Find("Marus/UnlitColor"));
                 tail.GetComponent<Renderer>().material = newMat;
                 //tail.hideFlags = HideFlags.HideInHierarchy;
                 tail.layer = LayerMask.NameToLayer("Visualization");
@@ -103,7 +103,7 @@ namespace Marus.Visualization.Primitives
             //head
             var meshFilter = head.GetComponent<MeshFilter>();
             meshFilter.mesh = CreateConeMesh(10, HeadRadius, HeadLength);
-            Material coneMat = new Material(Shader.Find("HDRP/Unlit"));
+            Material coneMat = new Material(Shader.Find("Marus/UnlitColor"));
             head.GetComponent<Renderer>().material = coneMat;
             _scale = head.transform.localScale;
             head.transform.parent = arrow.transform;

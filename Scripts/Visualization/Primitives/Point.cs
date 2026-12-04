@@ -146,7 +146,7 @@ namespace Marus.Visualization.Primitives
                     sphere.GetComponent<Renderer>().sortingLayerID = SortingLayer.NameToID("Points");
                 }
                 catch {}
-                Material newMat = new Material(Shader.Find("HDRP/Unlit"));
+                Material newMat = new Material(Shader.Find("Marus/UnlitColor"));
                 sphere.GetComponent<Renderer>().material = newMat;
                 sphere.GetComponent<Renderer>().material.color = PointColor;
             }

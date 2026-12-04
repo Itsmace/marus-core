@@ -108,11 +108,11 @@ namespace Marus.Visualization
 
             pointCloudManager.particleMaterial = particleMaterial;
             if (pointCloudManager.particleMaterial == null)
-                FindMaterial("PointMaterial");
+                pointCloudManager.particleMaterial = FindMaterial("PointMaterial");
 
             pointCloudManager.computeParticle = computeShader;
             if (pointCloudManager.computeParticle == null)
-                FindComputeShader("PointCloudCS");
+                pointCloudManager.computeParticle = FindComputeShader("PointCloudCS");
 
             pointCloudManager.SetupPointCloud(numPoints);
             return pointCloudManager;
@@ -128,11 +128,11 @@ namespace Marus.Visualization
 
             pointCloudManager.particleMaterial = particleMaterial;
             if (pointCloudManager.particleMaterial == null)
-                FindMaterial("PointMaterial");
+                pointCloudManager.particleMaterial = FindMaterial("PointMaterial");
 
             pointCloudManager.computeParticle = computeShader;
             if (pointCloudManager.computeParticle == null)
-                FindComputeShader("PointCloudCS");
+                pointCloudManager.computeParticle = FindComputeShader("PointCloudCS");
 
             pointCloudManager.SetupPointCloud(numPoints);
             return pointCloudManager;
