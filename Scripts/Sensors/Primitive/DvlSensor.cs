@@ -37,20 +37,35 @@ namespace Marus.Sensors.Primitive
         [ReadOnly][SerializeField] RangeSensor[] beams;
 
         private Vector3 lastPosition;
+        private float lastSampleTime;
 
         void Start()
         {
             beams = GetComponentsInChildren<RangeSensor>();
             beamRanges = new float[beams.Length];
             lastPosition = transform.position;
+            lastSampleTime = Time.time;
         }
 
         protected override void SampleSensor()
         {
             var position = transform.position;
-            groundVelocity = transform.worldToLocalMatrix * ((position - lastPosition) / Time.fixedDeltaTime);
+
+            // Divide by the interval this sample actually covers, not by the
+            // physics step. lastPosition is only updated here, so the delta
+            // spans 1/SampleFrequency - dividing it by Time.fixedDeltaTime
+            // reported the velocity too high by the ratio of the two, which at
+            // 10 Hz against a 0.02 s timestep was a constant factor of five.
+            // Measured rather than derived from SampleFrequency so it stays
+            // right if the sampler drifts under load.
+            float deltaTime = Time.time - lastSampleTime;
+            if (deltaTime > 1e-6f)
+            {
+                groundVelocity = transform.worldToLocalMatrix * ((position - lastPosition) / deltaTime);
+            }
 
             lastPosition = position;
+            lastSampleTime = Time.time;
 
             altitude = Single.MaxValue;
             for (int i = 0; i < beams.Length; ++i)

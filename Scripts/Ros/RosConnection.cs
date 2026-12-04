@@ -14,6 +14,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Grpc.Core;
 using UnityEngine;
 using System.Threading;
@@ -78,6 +79,11 @@ namespace Marus.Networking
 
         volatile bool _isConnecting;
         public bool IsConnecting => _isConnecting;
+
+        volatile bool _healthCheckAlive;
+
+        int _consecutiveFailures = 0;
+        const int MaxFailuresBeforeChannelRecreation = 5;
 
         CancellationToken _cancellationToken;
         public CancellationToken CancellationToken => _cancellationToken;
@@ -144,10 +150,18 @@ namespace Marus.Networking
                 _isConnecting = true;
                 var t = new Thread(() =>
                 {
-                    _connected = TryConnect();
-                    _isConnecting = false;
-                    // maybe add what to do after failed connection
-                    // maybe ping server repeatedly
+                    try
+                    {
+                        _connected = TryConnect();
+                        if (_connected)
+                            _consecutiveFailures = 0;
+                        else
+                            _consecutiveFailures++;
+                    }
+                    finally
+                    {
+                        _isConnecting = false;
+                    }
                 });
                 t.Start();
             }
@@ -164,15 +178,73 @@ namespace Marus.Networking
 
         IEnumerator WhileConnectionAwait()
         {
-            while (true)
+            while (!_connected)
             {
-                if (_connected)
+                if (!_isConnecting)
                 {
-                    OnRosConnected();
-                    OnConnected?.Invoke(_streamingChannel);
-                    break;
+                    if (_consecutiveFailures >= MaxFailuresBeforeChannelRecreation)
+                    {
+                        RecreateChannel();
+                        _consecutiveFailures = 0;
+                    }
+                    Connect();
                 }
-                yield return null;
+                yield return new WaitForSeconds(connectionTimeout + 1);
+            }
+            OnRosConnected();
+            OnConnected?.Invoke(_streamingChannel);
+            StartCoroutine(ConnectionHealthCheckLoop());
+        }
+
+        void RecreateChannel()
+        {
+            Debug.Log("Recreating gRPC channel after repeated connection failures...");
+            var oldChannel = _streamingChannel;
+            Task.Run(async () => { try { await oldChannel.ShutdownAsync(); } catch { } });
+
+            var options = new List<ChannelOption>
+            {
+                new ChannelOption(ChannelOptions.MaxSendMessageLength, 1024*1024*100),
+                new ChannelOption(ChannelOptions.MaxReceiveMessageLength, 1024*1024*100),
+            };
+            _streamingChannel = new Channel(serverIP, serverPort, ChannelCredentials.Insecure, options);
+            _cancellationToken = _streamingChannel.ShutdownToken;
+            InitializeClients();
+            Debug.Log("gRPC channel recreated.");
+        }
+
+        IEnumerator ConnectionHealthCheckLoop()
+        {
+            const float checkInterval = 5f;
+            const int pingTimeoutSecs = 2;
+
+            while (_connected)
+            {
+                yield return new WaitForSeconds(checkInterval);
+                if (_isConnecting) continue;
+
+                _healthCheckAlive = false;
+                var t = new Thread(() =>
+                {
+                    try
+                    {
+                        var response = GetClient<PingClient>().Ping(
+                            new PingMsg(),
+                            deadline: DateTime.UtcNow.AddSeconds(pingTimeoutSecs));
+                        _healthCheckAlive = response.Value == 1;
+                    }
+                    catch { _healthCheckAlive = false; }
+                });
+                t.Start();
+                yield return new WaitForSeconds(pingTimeoutSecs + 1);
+
+                if (!_healthCheckAlive)
+                {
+                    Debug.Log("Lost connection to ROS Server, attempting reconnect...");
+                    _connected = false;
+                    StartCoroutine(WhileConnectionAwait());
+                    yield break;
+                }
             }
         }
 
@@ -284,37 +356,25 @@ namespace Marus.Networking
             }
             catch (RpcException e)
             {
-                Debug.Log($"Could not establish a connection to ROS Server. {e.Message}");
+                Debug.Log($"Could not connect to ROS Server ({e.Status.Detail}). Retrying...");
             }
             return false;
         }
 
-        async void OnDisable()
+        void OnDisable()
         {
             if (_streamingChannel == null)
-            {
                 return;
-            }
 
-            Debug.Log("Shutting down grpc clients and channel. Await for sucessfull confirmation...");
-            var awaitable = _streamingChannel?.ShutdownAsync();
-
-
-            int time = 0;
-            while (!awaitable.IsCompleted && time < 3)
+            Debug.Log("Shutting down gRPC channel...");
+            try
             {
-                Thread.Sleep(1000);
-                time++;
+                _streamingChannel.ShutdownAsync().Wait(TimeSpan.FromSeconds(3));
+                Debug.Log("gRPC shutdown successful.");
             }
-            if (awaitable.IsCompleted)
+            catch (Exception e)
             {
-                Debug.Log("Shut down of grpc clients and channel successfull.");
-                await awaitable;
-            }
-            else
-            {
-                awaitable.Dispose();
-                Debug.Log("Shut down of grpc clients and channel failed. Some client does not have cancelation token set.");
+                Debug.Log("gRPC shutdown skipped: " + e.Message);
             }
         }
     }

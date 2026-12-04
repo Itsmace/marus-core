@@ -29,12 +29,22 @@ namespace Marus.Sensors.Primitive
         public bool isRTK = true;
         public float maximumOperatingDepth = 0.5f;
 
+        [Header("Tangent plane origin")]
+        // Where this sensor's lat/lon are measured from. Set it here rather than on
+        // RosConnection, which is where MARUS kept it. Editable while playing.
+        public double originLatitude = 45;
+        public double originLongitude = 15;
+
         [Header("Position info")]
-        
+
         [ReadOnly]
         public GeoPoint point;
         [ReadOnly]
         public GeoPoint origin;
+
+        GeographicFrame _frame;
+        double _frameLatitude;
+        double _frameLongitude;
 
         protected override void SampleSensor()
         {
@@ -43,12 +53,28 @@ namespace Marus.Sensors.Primitive
             pos.y += Noise.Sample(measurementNoise);
             pos.z += Noise.Sample(measurementNoise);
 
-            var world = TfHandler.Instance.OriginGeoFrame;
+            var world = OriginFrame();
             point = world.Unity2Geo(pos);
             origin = world.origin;
 
             Log(new { point.latitude, point.longitude, point.altitude });
             hasData = true;
+        }
+
+        // Rebuilt only when the Inspector values change - the constructor does a
+        // geodetic-to-ECEF conversion, and this runs every sample.
+        GeographicFrame OriginFrame()
+        {
+            if (_frame == null
+                || originLatitude != _frameLatitude
+                || originLongitude != _frameLongitude)
+            {
+                _frame = new GeographicFrame(TfHandler.Instance.OriginGeoFrame.transform,
+                                             originLatitude, originLongitude, 0);
+                _frameLatitude = originLatitude;
+                _frameLongitude = originLongitude;
+            }
+            return _frame;
         }
     }
 }

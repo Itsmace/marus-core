@@ -182,6 +182,14 @@ namespace Marus.Sensors
             sonarPhotoImage = new Texture2D(WidthRes, HeightRes,TextureFormat.RGB24, false);
             sonarCartesianImage = new Texture2D(CartesianXRes, CartesianYRes, TextureFormat.RGB24, false);
             ClassInstanceImage = new Texture2D(CartesianXRes, CartesianYRes, TextureFormat.RGB24, false);
+            if (_coroutine != null)
+            {
+                StopCoroutine(_coroutine);
+                _coroutine = null;
+            }
+            _raycastHelper?.Dispose();
+
+            if (sonarData.IsCreated) sonarData.Dispose();
             sonarData = new NativeArray<SonarReading>(totalRays, Allocator.Persistent);
 
             //sLoadSonarConfigs();
@@ -223,6 +231,7 @@ namespace Marus.Sensors
                 return 0;
             }
         }
+        
         /// <summary>
         /// Initializes raycast ray directions based on the selection. 
         /// Equidistant distribution projects equidistant points on a horizontal plane (useful for bathymetric or down looking sonar).
@@ -231,6 +240,8 @@ namespace Marus.Sensors
         /// </summary>
         public void InitializeRayArray()
         {
+            if (directionsLocal.IsCreated) directionsLocal.Dispose();
+
             if (sonarRayDistribution == RayDistribution.Equidistant)
             {
                 //get the pitch angle from the sonar frame
@@ -253,7 +264,7 @@ namespace Marus.Sensors
             }
             else
             {
-                gameObject.active = false;
+                gameObject.SetActive(false);
                 return;
             }
         }
@@ -283,16 +294,43 @@ namespace Marus.Sensors
 
         void OnDestroy()
         {
-            try
+            if (_coroutine != null)
             {
-                _raycastHelper.Dispose();
-                sonarData.Dispose();
-                directionsLocal.Dispose();
+                StopCoroutine(_coroutine);
+                _coroutine = null;
             }
-            catch {}
-
+            _raycastHelper?.Dispose();
+            if (sonarData.IsCreated) sonarData.Dispose();
+            if (directionsLocal.IsCreated) directionsLocal.Dispose();
         }
+        void OnDrawGizmos()
+        {
+            Gizmos.color = Color.cyan;
 
+            Vector3 origin = transform.position;
+
+            float hFov = HorizontalFieldOfView * 0.5f;
+            float vFov = VerticalFieldOfView * 0.5f;
+            float range = MaxDistance;
+
+            // Draw center ray
+            Gizmos.DrawRay(origin, transform.forward * range);
+
+            // Draw boundary rays
+            Quaternion[] directions =
+            {
+                Quaternion.Euler(-vFov, -hFov, 0),
+                Quaternion.Euler(-vFov,  hFov, 0),
+                Quaternion.Euler( vFov, -hFov, 0),
+                Quaternion.Euler( vFov,  hFov, 0),
+            };
+
+            foreach (var rot in directions)
+            {
+                Vector3 dir = transform.rotation * rot * Vector3.forward;
+                Gizmos.DrawRay(origin, dir * range);
+            }
+        }
         public SonarReading OnSonarHit(RaycastHit hit, Vector3 direction, int i)
         {
             var distance = hit.distance;
@@ -366,7 +404,7 @@ namespace Marus.Sensors
         {
             Color pixel;
             Color annPixel;
-            int xCoordinate, yCoordinate;
+            int yCoordinate;
             float currentIntensity;
             float[] yIntensity = new float[imageHeight];
             int[] currentClassId = new int[imageHeight];

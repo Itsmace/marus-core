@@ -216,13 +216,14 @@ namespace Marus.Sensors
         JobHandle _raycastHandle;
         JobHandle _readbackHandle;
         bool _readbackInProgress;
-        bool _hasData;
         GameObject _obj;
         private float _maxDistance;
         private float _minDistance;
 
         private float _timeSinceLastSample;
         public float SampleFrequency;
+
+        private int _layerMask;
 
         Action<NativeArray<Vector3>, NativeArray<T>> _onFinishCallback;
         static Dictionary<int, Func<RaycastHit, Vector3, int, T>> _getResultFromHit;
@@ -231,14 +232,13 @@ namespace Marus.Sensors
         public RaycastJobHelper(GameObject obj, NativeArray<Vector3> directions,
                 Func<RaycastHit, Vector3, int, T> getResultFromHit,
                 Action<NativeArray<Vector3>, NativeArray<T>> onFinish,
-                float maxDistance=float.MaxValue, float minDistance=0, float sampleFrequency = 10)
+                float maxDistance=float.MaxValue, float minDistance=0, float sampleFrequency = 10, int layerMask = ~0)
 
         {
             var totalRays = directions.Length;
             _obj = obj;
             _directionsLocal = directions;
             _directionsGlobal = new NativeArray<Vector3>(totalRays, Allocator.Persistent);
-            _hasData = false;
             _commands = new NativeArray<RaycastCommand>(totalRays, Allocator.Persistent);
             _hits = new NativeArray<RaycastHit>(totalRays, Allocator.Persistent);
             _results = new NativeArray<T>(totalRays, Allocator.Persistent);
@@ -246,6 +246,7 @@ namespace Marus.Sensors
             _maxDistance = maxDistance;
             _minDistance = minDistance;
             SampleFrequency = sampleFrequency;
+            _layerMask = layerMask;
             _timeSinceLastSample = float.PositiveInfinity;
             InitializeGetResultFromHit(getResultFromHit);
             _onFinishCallback = onFinish;
@@ -258,7 +259,7 @@ namespace Marus.Sensors
             {
                 _getResultFromHit = new Dictionary<int, Func<RaycastHit, Vector3, int, T>>();
             }
-            _getResultFromHit.Add(_obj.GetInstanceID(), getResultFromHit);
+            _getResultFromHit[_obj.GetInstanceID()] = getResultFromHit;
         }
 
         public void RaycastSync()
@@ -275,7 +276,6 @@ namespace Marus.Sensors
                 _readbackHandle.Complete();
                 _readbackInProgress = false;
                 _onFinishCallback(_points, _results);
-                _hasData = true;
             }
         }
 
@@ -306,7 +306,6 @@ namespace Marus.Sensors
 
                     _readbackInProgress = false;
                     _onFinishCallback(_points, _results);
-                    _hasData = true;
                 }
                 yield return null;
             }
@@ -358,6 +357,7 @@ namespace Marus.Sensors
             commandsJob.directions = _directionsLocal;
             commandsJob.position = transform.position;
             commandsJob.rotation = transform.rotation;
+            commandsJob.layerMask = _layerMask;
             var commandsJobHandle = commandsJob.Schedule(_directionsLocal.Length, 10);
 
             return RaycastCommand.ScheduleBatch(_commands, _hits, 10, commandsJobHandle);
@@ -382,11 +382,14 @@ namespace Marus.Sensors
             [ReadOnly]
             public float maxDistance;
 
+            [ReadOnly]
+            public int layerMask;
+
             public NativeArray<RaycastCommand> commands;
 
             public void Execute(int i)
             {
-                commands[i] = new RaycastCommand(position, rotation*directions[i], maxDistance);
+                commands[i] = new RaycastCommand(position, rotation*directions[i], new QueryParameters(layerMask), maxDistance);
             }
         }
 
@@ -405,6 +408,7 @@ namespace Marus.Sensors
 
             public void Execute(int i)
             {
+
                 if (hits[i].distance < minDistance)
                 {
                     points[i] = Vector3.zero;

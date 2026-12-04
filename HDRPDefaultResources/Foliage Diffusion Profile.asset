@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2686e09ec7aef44bad2843e4416f057, type: 3}
   m_Name: Foliage Diffusion Profile
   m_EditorClassIdentifier: 
+  m_Version: 2
   profile:
     scatteringDistance: {r: 0.7490196, g: 0.69468653, b: 0.24061768, a: 1}
     scatteringDistanceMultiplier: 1.0104713
