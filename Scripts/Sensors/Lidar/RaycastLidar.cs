@@ -179,20 +179,20 @@ namespace Marus.Sensors
             (int, int) value;
             if (saverExists)
             {
-                if (_saver.objectClassesAndInstances.TryGetValue(hit.colliderInstanceID, out value))
+                if (_saver.objectClassesAndInstances.TryGetValue(hit.colliderEntityId, out value))
                 {
                     reading.ClassId = value.Item1;
                     reading.InstanceId = value.Item2;
                 }
             }
-            if (hit.colliderInstanceID is not 0)
+            if (hit.colliderEntityId.IsValid())
             {
                 reading.IsValid = true;
             }
             if(colliderLayer.Count > 0)
             {
                 int layer;
-                if(colliderLayer.TryGetValue(hit.colliderInstanceID, out layer))
+                if(colliderLayer.TryGetValue(hit.colliderEntityId, out layer))
                 {
                     reading.IsValid = false;
                 }

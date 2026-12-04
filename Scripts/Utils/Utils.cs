@@ -93,7 +93,7 @@ namespace Marus.Utils
 
         public static GameObject[] FindGameObjectsInLayerMask(LayerMask layers)
         {
-            var goArray = UnityEngine.Object.FindObjectsOfType(typeof(GameObject)) as GameObject[];
+            var goArray = UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
             var goList = new System.Collections.Generic.List<GameObject>();
             for (int i = 0; i < goArray.Length; i++)
             {

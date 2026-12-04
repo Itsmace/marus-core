@@ -35,7 +35,7 @@ namespace Marus.Communications.Rf
                 {
                     return _allDevicesCache;
                 }
-                var devices = Object.FindObjectsOfType<RfDevice>(includeInactive: false);
+                var devices = Object.FindObjectsByType<RfDevice>(FindObjectsSortMode.None);
                 _allDevicesCache = devices.ToArray();
                 return _allDevicesCache;
             }

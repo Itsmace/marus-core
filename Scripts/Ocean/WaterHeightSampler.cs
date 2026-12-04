@@ -29,7 +29,7 @@ namespace Marus.Ocean
         void Awake()
         {
     #if CREST_OCEAN
-            if (Object.FindObjectOfType<OceanRenderer>() != null)
+            if (Object.FindAnyObjectByType<OceanRenderer>() != null)
             {
                 crestInScene = true;
             }

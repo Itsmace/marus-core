@@ -29,7 +29,7 @@ namespace Marus.Sensors
     {
         protected void Awake()
         {
-            var sampler = FindObjectOfType<SensorSampler>();
+            var sampler = FindAnyObjectByType<SensorSampler>();
 
             if (sampler != null)
                 sampler.AddSensorCallback(this, SampleSensor);
@@ -92,7 +92,7 @@ namespace Marus.Sensors
 
         void OnEnable()
         {
-            var sampler = FindObjectOfType<SensorSampler>();
+            var sampler = FindAnyObjectByType<SensorSampler>();
 
             if (sampler != null)
                 sampler.EnableCallback(this);
@@ -100,7 +100,7 @@ namespace Marus.Sensors
 
         void OnDisable()
         {
-            var sampler = FindObjectOfType<SensorSampler>();
+            var sampler = FindAnyObjectByType<SensorSampler>();
 
             if (sampler != null)
                 sampler.DisableCallback(this);
@@ -108,7 +108,7 @@ namespace Marus.Sensors
         
         void OnDestroy()
         {
-            var sampler = FindObjectOfType<SensorSampler>();
+            var sampler = FindAnyObjectByType<SensorSampler>();
 
             if (sampler != null)
                 sampler.RemoveSensorCallback(this);

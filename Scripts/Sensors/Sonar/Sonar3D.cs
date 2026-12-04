@@ -340,7 +340,7 @@ namespace Marus.Sensors
 
             if (saverExists)
             {
-                if (_saver.objectClassesAndInstances.TryGetValue(hit.colliderInstanceID, out value))
+                if (_saver.objectClassesAndInstances.TryGetValue(hit.colliderEntityId, out value))
                 {
                     sonarReading.ClassId = value.Item1;
                     sonarReading.InstanceId = value.Item2;

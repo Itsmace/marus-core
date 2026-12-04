@@ -34,7 +34,7 @@ namespace Marus.Communications.Acoustics
                 {
                     return _allDevicesCache;
                 }
-                var devices = Object.FindObjectsOfType<AcousticDevice>(includeInactive: false);
+                var devices = Object.FindObjectsByType<AcousticDevice>(FindObjectsSortMode.None);
                 _allDevicesCache = devices.ToArray();
                 return _allDevicesCache;
             }
@@ -53,7 +53,7 @@ namespace Marus.Communications.Acoustics
         public static AcousticMedium GetAcousticMediumForTransform(Transform transform)
         {
             if (_allAcousticMediums is null)
-                _allAcousticMediums = Object.FindObjectsOfType<AcousticMedium>();
+                _allAcousticMediums = Object.FindObjectsByType<AcousticMedium>(FindObjectsSortMode.None);
             return _allAcousticMediums.FirstOrDefault(x => x.IsPointInside(transform));
         }
 
@@ -74,13 +74,13 @@ namespace Marus.Communications.Acoustics
                 {
 #if UNITY_EDITOR
                     var devices = list
-                        .Select(x => (AcousticDevice)EditorUtility.InstanceIDToObject(x));
+                        .Select(x => (AcousticDevice)EditorUtility.EntityIdToObject(x));
                     return devices.ToArray();
 #endif
                 }
             }
 
-            var accDevices = Object.FindObjectsOfType<AcousticDevice>(includeInactive:false)
+            var accDevices = Object.FindObjectsByType<AcousticDevice>(FindObjectsSortMode.None)
                                    .Where(x => medium.IsPointInside(x.transform)).ToArray();
 
             var devicesList = new List<int>();

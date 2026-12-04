@@ -90,8 +90,9 @@ namespace Marus.Sensors
             }
         }
         
-        void OnDestroy()
+        protected override void OnDestroy()
         {
+            base.OnDestroy();
             _sensorCallbacks.Clear();
             _timeOfLastCallback.Clear();
         }
