@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Marus.Utils;
 //using UnityStandardAssets.CrossPlatformInput; //uncomment
 
 namespace UnityStandardAssets.Characters.ThirdPerson
@@ -47,13 +48,13 @@ namespace UnityStandardAssets.Characters.ThirdPerson
         private void FirstPersonInputUpdate()
         {
             // read inputs
-            float h = Input.GetAxis("Horizontal"); //uncomment
-            float v = (isCaps) ? 1.0f : Input.GetAxis("Vertical"); //uncomment
-            bool crouch = Input.GetKey(KeyCode.C);
-            bool jump = Input.GetKey(KeyCode.Space);
+            float h = MarusInput.GetAxis("Horizontal"); //uncomment
+            float v = (isCaps) ? 1.0f : MarusInput.GetAxis("Vertical"); //uncomment
+            bool crouch = MarusInput.GetKey(KeyCode.C);
+            bool jump = MarusInput.GetKey(KeyCode.Space);
 
 
-            if (Input.GetKeyDown(KeyCode.CapsLock))
+            if (MarusInput.GetKeyDown(KeyCode.CapsLock))
             {
                 isCaps = !isCaps;
             }
@@ -72,7 +73,7 @@ namespace UnityStandardAssets.Characters.ThirdPerson
                 m_Move = v * Vector3.forward + h * transform.right; //uncomment
             }
             // walk speed multiplier
-            if (Input.GetKey(KeyCode.LeftShift)) m_Move *= 0.5f;
+            if (MarusInput.GetKey(KeyCode.LeftShift)) m_Move *= 0.5f;
 
             // pass all parameters to the character control script
             m_Character.MoveFirstPerson(m_Move, crouch, jump);

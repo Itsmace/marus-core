@@ -44,7 +44,7 @@ public class AgentManager : Singleton<AgentManager>
     {
         if (agents.Count == 0)
             return;
-        if (Input.GetKeyDown(KeyCode.C))
+        if (MarusInput.GetKeyDown(KeyCode.C))
         {
             ChangeAgent();
         }

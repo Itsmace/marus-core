@@ -15,6 +15,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR;
+using Marus.Utils;
 
 /// <summary>
 /// A simple and dumb camera script that can be controlled using WASD and the mouse.
@@ -87,14 +88,14 @@ public class CameraController : MonoBehaviour
         var speed = linSpeed;
 
 
-        if (Input.GetKey(KeyCode.LeftShift))
+        if (MarusInput.GetKey(KeyCode.LeftShift))
         {
             speed *= 3f;
         }
 
         foreach (var item in keycodes)
         {
-            if (Input.GetKey(item))
+            if (MarusInput.GetKey(item))
             UpdateMovement(dt, item, speed);    
         }
 
@@ -123,9 +124,9 @@ public class CameraController : MonoBehaviour
         if (AgentManager.Instance.activeAgent != gameObject)
             return;
 
-        if (!Input.GetMouseButton(0) && _requireRMBToMove) return;
+        if (!MarusInput.GetMouseButton(0) && _requireRMBToMove) return;
 
-        if (Input.GetKey(KeyCode.R)) // if reset view
+        if (MarusInput.GetKey(KeyCode.R)) // if reset view
         {
             var parent = gameObject.transform.parent;
             _targetTransform.position = parent.position;
@@ -154,15 +155,15 @@ public class CameraController : MonoBehaviour
     void UpdateDragging(float dt)
     {
         Vector2 mousePos;
-        mousePos.x = Input.mousePosition.x;
-        mousePos.y = Input.mousePosition.y;
+        mousePos.x = MarusInput.mousePosition.x;
+        mousePos.y = MarusInput.mousePosition.y;
 
-        if (!_dragging && Input.GetMouseButtonDown(1))
+        if (!_dragging && MarusInput.GetMouseButtonDown(1))
         {
             _dragging = true;
             _lastMousePos = mousePos;
         }
-        if (_dragging && Input.GetMouseButtonUp(1))
+        if (_dragging && MarusInput.GetMouseButtonUp(1))
         {
             _dragging = false;
             _lastMousePos = -Vector2.one;

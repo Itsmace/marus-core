@@ -15,6 +15,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Marus.Utils;
 #if CREST_OCEAN
 using Crest;
 #endif
@@ -63,7 +64,7 @@ public class FPVController : MonoBehaviour
     void UpdateMovement(float dt)
     {
         // Press Left Shift to run
-        bool isRunning = Input.GetKey(KeyCode.LeftShift);
+        bool isRunning = MarusInput.GetKey(KeyCode.LeftShift);
 
         // Player and Camera rotation
         if (canMove)
@@ -81,24 +82,24 @@ public class FPVController : MonoBehaviour
                 // drive vehicle
                 if(allowSidewayMotion)
                 {
-                    _rigidBody.AddForce((isRunning ? runningSpeed : walkingSpeed) * _targetTransform.right * Input.GetAxis("Horizontal") * dt * sidewayMotionSpeedMul);
+                    _rigidBody.AddForce((isRunning ? runningSpeed : walkingSpeed) * _targetTransform.right * MarusInput.GetAxis("Horizontal") * dt * sidewayMotionSpeedMul);
                     
-                    _rigidBody.AddForce((isRunning ? runningSpeed : walkingSpeed) * _targetTransform.forward * Input.GetAxis("Vertical") * dt);
+                    _rigidBody.AddForce((isRunning ? runningSpeed : walkingSpeed) * _targetTransform.forward * MarusInput.GetAxis("Vertical") * dt);
                 }
                 else
                 {
-                    _rigidBody.AddForce((isRunning ? runningSpeed : walkingSpeed) * _targetTransform.forward * (Input.GetAxis("Vertical") > 0 ? Input.GetAxis("Vertical") : 0) * dt);
+                    _rigidBody.AddForce((isRunning ? runningSpeed : walkingSpeed) * _targetTransform.forward * (MarusInput.GetAxis("Vertical") > 0 ? MarusInput.GetAxis("Vertical") : 0) * dt);
                 }
             }
             else 
             {
-                _targetTransform.position += (isRunning ? runningSpeed : walkingSpeed) * _targetTransform.forward * (Input.GetKey(KeyCode.W) ? 1 : 0) * dt;
+                _targetTransform.position += (isRunning ? runningSpeed : walkingSpeed) * _targetTransform.forward * (MarusInput.GetKey(KeyCode.W) ? 1 : 0) * dt;
             }
-            Vector3 eul = new Vector3(-Input.GetAxis("Mouse Y") * lookSpeed * dt,0.0f,0.0f);
+            Vector3 eul = new Vector3(-MarusInput.GetAxis("Mouse Y") * lookSpeed * dt,0.0f,0.0f);
             // rotate pitch
             _targetTransform.Rotate(eul);
             eul.x = 0;
-            eul.y = Input.GetAxis("Mouse X") * lookSpeed * dt;
+            eul.y = MarusInput.GetAxis("Mouse X") * lookSpeed * dt;
             // rotate global yaw
             _targetTransform.Rotate(eul, Space.World);
 #if CREST_OCEAN

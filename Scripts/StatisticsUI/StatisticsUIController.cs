@@ -13,6 +13,7 @@
 // limitations under the License.
 
 using UnityEngine;
+using Marus.Utils;
 #if CREST_OCEAN
 using Crest;
 #endif
@@ -45,7 +46,7 @@ namespace Marus.StatisticsUI
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.P))
+            if (MarusInput.GetKeyDown(KeyCode.P))
             {
                 if (_canvas.enabled)
                 {

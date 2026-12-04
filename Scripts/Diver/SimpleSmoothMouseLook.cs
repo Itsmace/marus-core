@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using Marus.Utils;
 
 //[AddComponentMenu("Camera/Simple Smooth Mouse Look ")]
 public class SimpleSmoothMouseLook : MonoBehaviour
@@ -30,7 +31,7 @@ public class SimpleSmoothMouseLook : MonoBehaviour
         }
 
         // Get raw mouse input for a cleaner reading on more sensitive mice.
-        var mouseDelta = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
+        var mouseDelta = new Vector2(MarusInput.GetAxisRaw("Mouse X"), MarusInput.GetAxisRaw("Mouse Y"));
 
         // Scale input against the sensitivity setting and multiply that against the smoothing value.
         mouseDelta = Vector2.Scale(mouseDelta, new Vector2(sensitivity.x * smoothing.x, sensitivity.y * smoothing.y));

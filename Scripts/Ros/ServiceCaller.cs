@@ -18,6 +18,7 @@ using Marus.Quest;
 using UnityEngine;
 using static Service.Commander;
 using Labust;
+using Marus.Utils;
 
 namespace Marus.Networking
 {
@@ -67,7 +68,7 @@ namespace Marus.Networking
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.O))
+            if (MarusInput.GetKeyDown(KeyCode.O))
             {
                 CallPrimitivePointerService();
             }

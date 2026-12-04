@@ -55,7 +55,7 @@ namespace Marus.Sensors.AIS
         private void SetTrueHeading()
         {
             float myHeading = transform.eulerAngles.y;
-            float northHeading = Input.compass.magneticHeading;
+            float northHeading = 0f; // was Input.compass.magneticHeading (device compass, always 0 on desktop)
 
             float dif = myHeading - northHeading;
             if (dif < 0) dif += 360f;

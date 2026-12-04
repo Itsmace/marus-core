@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections;
+using Marus.Utils;
 
 /*
 public class DiveOffBoat : MonoBehaviour {
@@ -22,7 +23,7 @@ public class DiveOffBoat : MonoBehaviour {
 
     void Update()
     {
-        if(Input.anyKeyDown && !hasDived && !Input.GetKeyDown(KeyCode.V))
+        if(MarusInput.anyKeyDown && !hasDived && !MarusInput.GetKeyDown(KeyCode.V))
         {
             hasDived = true;
             m_Animator.SetBool("ShouldDive?", true);

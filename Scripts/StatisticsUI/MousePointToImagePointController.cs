@@ -13,6 +13,7 @@
 // limitations under the License.
 
 using UnityEngine;
+using Marus.Utils;
 
 namespace Marus.StatisticsUI
 {
@@ -49,12 +50,12 @@ namespace Marus.StatisticsUI
 
         void Update()
         {
-            Vector2 localMousePosition = cameraRectTransform.InverseTransformPoint(Input.mousePosition);
+            Vector2 localMousePosition = cameraRectTransform.InverseTransformPoint(MarusInput.mousePosition);
             if (!(cameraRectTransform.rect.Contains(localMousePosition) && _statisticsUI.enabled))
             {
                 return;
             }
-            var scrollDelta = Input.mouseScrollDelta.y;
+            var scrollDelta = MarusInput.mouseScrollDelta.y;
             var currentZoomLevel = topDownCamera.orthographicSize;
             currentZoomLevel -= scrollDelta * ZoomScale;
 
@@ -65,15 +66,15 @@ namespace Marus.StatisticsUI
                 topDownCamera.orthographicSize = currentZoomLevel;
             }
 
-            if ( Input.GetMouseButtonDown(0) )
+            if ( MarusInput.GetMouseButtonDown(0) )
             {
-                lastPos = Input.mousePosition;
+                lastPos = MarusInput.mousePosition;
             }
-            else if ( Input.GetMouseButton(0) )
+            else if ( MarusInput.GetMouseButton(0) )
             {
-                delta = Input.mousePosition - lastPos;
+                delta = MarusInput.mousePosition - lastPos;
                 topDownCamera.transform.position -= new Vector3 (delta.x, 0, delta.y) * MovementSpeed;
-                lastPos = Input.mousePosition;
+                lastPos = MarusInput.mousePosition;
             }
         }
 

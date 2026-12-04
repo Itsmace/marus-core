@@ -15,6 +15,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Marus.Utils;
 
 /// <summary>
 /// This controller is for using keyboard to control desired object
@@ -47,7 +48,7 @@ public class AUVPrimitiveController : MonoBehaviour
         var speed = linSpeed;
 
 
-        if (Input.GetKey(KeyCode.LeftShift))
+        if (MarusInput.GetKey(KeyCode.LeftShift))
         {
             speed *= 3f;
         }
@@ -56,7 +57,7 @@ public class AUVPrimitiveController : MonoBehaviour
 
         foreach (var item in keycodes)
         {
-            if (Input.GetKey(item))
+            if (MarusInput.GetKey(item))
             UpdateMovement(dt, item, speed);
         }
     }

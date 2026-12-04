@@ -16,6 +16,7 @@ using System.IO;
 using Marus.Logger;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Marus.Utils;
 
 namespace Marus.Core
 {
@@ -50,7 +51,7 @@ namespace Marus.Core
         void LateUpdate()
         {
             
-            if (Input.GetKeyDown(KeyCode.Escape))
+            if (MarusInput.GetKeyDown(KeyCode.Escape))
             {
                 if (_isRunning)
                 {
