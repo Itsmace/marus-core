@@ -24,7 +24,9 @@ namespace Marus.Ocean
 {
     public class WaterHeightSampler : Singleton<WaterHeightSampler>
     {
+#if CREST_OCEAN
         bool crestInScene = false;
+#endif
 
         void Awake()
         {
